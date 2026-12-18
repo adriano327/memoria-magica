@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f3ff">
+  <title>Memoria mágica — Mini juego</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: #282343;
+      background: #f7f3ff;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px 16px;
+      background:
+        radial-gradient(circle at 12% 15%, #ffe6f1 0 9%, transparent 28%),
+        radial-gradient(circle at 88% 85%, #dfedff 0 11%, transparent 30%),
+        #f7f3ff;
+    }
+
+    .game {
+      width: min(100%, 520px);
+      padding: clamp(22px, 5vw, 36px);
+      border: 1px solid #ffffff;
+      border-radius: 30px;
+      background: rgb(255 255 255 / 88%);
+      box-shadow: 0 24px 70px rgb(63 45 105 / 13%);
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #8468c7;
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 8vw, 2.8rem);
+      letter-spacing: -.05em;
+    }
+
+    .intro {
+      margin: 10px 0 24px;
+      color: #716d84;
+      font-size: .98rem;
+      line-height: 1.5;
+    }
+
+    .scoreboard {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      min-width: 118px;
+      padding: 10px 16px;
+      border-radius: 16px;
+      background: #f5f1ff;
+    }
+
+    .stat span {
+      display: block;
+      color: #827a9b;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 2px;
+      font-size: 1.15rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(8px, 2.5vw, 12px);
+      max-width: 390px;
+      margin: 0 auto;
+      perspective: 900px;
+    }
+
+    .card {
+      position: relative;
+      aspect-ratio: 1;
+      padding: 0;
+      border: 0;
+      border-radius: 18px;
+      background: transparent;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform .42s cubic-bezier(.2, .75, .25, 1);
+    }
+
+    .card.is-open,
+    .card.is-matched { transform: rotateY(180deg); }
+
+    .card:focus-visible {
+      outline: 3px solid #9978ed;
+      outline-offset: 3px;
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      border-radius: inherit;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .back {
+      color: #fff;
+      background: linear-gradient(145deg, #a88af0, #7963d4);
+      box-shadow: 0 5px 12px rgb(89 66 157 / 18%);
+      font-size: clamp(1.2rem, 5vw, 1.7rem);
+      transition: filter .2s, transform .2s;
+    }
+
+    .card:hover:not(.is-open, .is-matched) .back {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+    }
+
+    .front {
+      border: 2px solid #eee8ff;
+      background: #fff;
+      font-size: clamp(1.65rem, 7vw, 2.35rem);
+      transform: rotateY(180deg);
+    }
+
+    .card.is-matched .front {
+      border-color: #bde9d7;
+      background: #effbf5;
+      animation: match-pop .35s ease-out;
+    }
+
+    .message {
+      min-height: 26px;
+      margin: 16px 0 10px;
+      color: #766d8f;
+      font-size: .9rem;
+    }
+
+    .message.won {
+      color: #398865;
+      font-weight: 800;
+    }
+
+    .restart {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 22px;
+      color: white;
+      background: #332b52;
+      font: inherit;
+      font-size: .9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .2s, background .2s;
+    }
+
+    .restart:hover { transform: translateY(-2px); background: #514376; }
+    .restart:focus-visible { outline: 3px solid #9978ed; outline-offset: 3px; }
+
+    @keyframes match-pop {
+      50% { transform: rotateY(180deg) scale(1.08); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <p class="eyebrow">Un pequeño reto para tu memoria</p>
+    <h1>Memoria mágica ✨</h1>
+    <p class="intro">Encuentra las ocho parejas. ¡Intenta hacerlo con el menor número de movimientos!</p>
+
+    <section class="scoreboard" aria-label="Marcador">
+      <div class="stat"><span>Movimientos</span><strong id="moves">0</strong></div>
+      <div class="stat"><span>Parejas</span><strong id="pairs">0 / 8</strong></div>
+    </section>
+
+    <section class="grid" id="grid" aria-label="Tablero de cartas"></section>
+    <p class="message" id="message" aria-live="polite">Toca dos cartas para encontrar una pareja.</p>
+    <button class="restart" id="restart" type="button">Mezclar y volver a jugar</button>
+  </main>
+
+  <script>
+    const symbols = ["🌙", "🍓", "🐸", "🌈", "🪐", "🦋", "🍄", "🐳"];
+    const grid = document.querySelector("#grid");
+    const movesLabel = document.querySelector("#moves");
+    const pairsLabel = document.querySelector("#pairs");
+    const message = document.querySelector("#message");
+    const restartButton = document.querySelector("#restart");
+
+    let firstCard = null;
+    let locked = false;
+    let moves = 0;
+    let pairs = 0;
+    let mismatchTimer;
+
+    function shuffle(cards) {
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+      return cards;
+    }
+
+    function makeCard(symbol, index) {
+      const card = document.createElement("button");
+      card.className = "card";
+      card.type = "button";
+      card.dataset.symbol = symbol;
+      card.setAttribute("aria-label", `Carta ${index + 1}, oculta`);
+      card.innerHTML = `
+        <span class="face back" aria-hidden="true">✦</span>
+        <span class="face front" aria-hidden="true">${symbol}</span>
+      `;
+      card.addEventListener("click", () => revealCard(card, index));
+      return card;
+    }
+
+    function revealCard(card, index) {
+      if (locked || card.classList.contains("is-open") || card.classList.contains("is-matched")) return;
+
+      card.classList.add("is-open");
+      card.setAttribute("aria-label", `Carta ${index + 1}, ${card.dataset.symbol}`);
+
+      if (!firstCard) {
+        firstCard = card;
+        return;
+      }
+
+      moves += 1;
+      movesLabel.textContent = moves;
+      if (firstCard.dataset.symbol === card.dataset.symbol) {
+        firstCard.classList.replace("is-open", "is-matched");
+        card.classList.replace("is-open", "is-matched");
+        firstCard.setAttribute("aria-label", `Pareja encontrada: ${card.dataset.symbol}`);
+        card.setAttribute("aria-label", `Pareja encontrada: ${card.dataset.symbol}`);
+        firstCard = null;
+        pairs += 1;
+        pairsLabel.textContent = `${pairs} / 8`;
+
+        if (pairs === symbols.length) {
+          message.textContent = `¡Lo lograste en ${moves} movimientos! 🌟`;
+          message.classList.add("won");
+        }
+        return;
+      }
+
+      locked = true;
+      const previousCard = firstCard;
+      firstCard = null;
+      mismatchTimer = window.setTimeout(() => {
+        previousCard.classList.remove("is-open");
+        card.classList.remove("is-open");
+        previousCard.setAttribute("aria-label", "Carta oculta");
+        card.setAttribute("aria-label", "Carta oculta");
+        locked = false;
+      }, 800);
+    }
+
+    function startGame() {
+      window.clearTimeout(mismatchTimer);
+      locked = false;
+      firstCard = null;
+      moves = 0;
+      pairs = 0;
+      movesLabel.textContent = "0";
+      pairsLabel.textContent = "0 / 8";
+      message.textContent = "Toca dos cartas para encontrar una pareja.";
+      message.classList.remove("won");
+      grid.replaceChildren(...shuffle([...symbols, ...symbols]).map(makeCard));
+    }
+
+    restartButton.addEventListener("click", startGame);
+    startGame();
+  </script>
+</body>
+</html>
