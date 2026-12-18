@@ -235,6 +235,7 @@
       card.className = "card";
       card.type = "button";
       card.dataset.symbol = symbol;
+      card.dataset.position = index + 1;
       card.setAttribute("aria-label", `Carta ${index + 1}, oculta`);
       card.innerHTML = `
         <span class="face back" aria-hidden="true">✦</span>
@@ -279,8 +280,8 @@
       mismatchTimer = window.setTimeout(() => {
         previousCard.classList.remove("is-open");
         card.classList.remove("is-open");
-        previousCard.setAttribute("aria-label", "Carta oculta");
-        card.setAttribute("aria-label", "Carta oculta");
+        previousCard.setAttribute("aria-label", `Carta ${previousCard.dataset.position}, oculta`);
+        card.setAttribute("aria-label", `Carta ${card.dataset.position}, oculta`);
         locked = false;
       }, 800);
     }
