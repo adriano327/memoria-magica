@@ -3,304 +3,897 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f3ff">
-  <title>Memoria mágica — Mini juego</title>
+  <meta name="theme-color" content="#101522">
+  <meta name="description" content="Arcadia: una demo de juegos de casino con créditos ficticios, sin dinero real.">
+  <title>Arcadia — Casino de demostración</title>
   <style>
     :root {
-      color-scheme: light;
-      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
-      color: #282343;
-      background: #f7f3ff;
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #f5f6fb;
+      background: #101522;
       font-synthesis: none;
+      --panel: #191f2e;
+      --panel-light: #20283a;
+      --muted: #9aa5ba;
+      --line: rgb(255 255 255 / 9%);
+      --purple: #a78bfa;
+      --mint: #58e0ba;
+      --gold: #f7c96b;
+      --danger: #ff7185;
     }
 
     * { box-sizing: border-box; }
 
     body {
+      min-width: 320px;
       min-height: 100vh;
       margin: 0;
-      display: grid;
-      place-items: center;
-      padding: 28px 16px;
       background:
-        radial-gradient(circle at 12% 15%, #ffe6f1 0 9%, transparent 28%),
-        radial-gradient(circle at 88% 85%, #dfedff 0 11%, transparent 30%),
-        #f7f3ff;
+        radial-gradient(ellipse at 12% 0%, rgb(111 76 189 / 18%), transparent 32rem),
+        radial-gradient(ellipse at 92% 18%, rgb(49 181 151 / 10%), transparent 30rem),
+        #101522;
     }
 
-    .game {
-      width: min(100%, 520px);
-      padding: clamp(22px, 5vw, 36px);
-      border: 1px solid #ffffff;
-      border-radius: 30px;
-      background: rgb(255 255 255 / 88%);
-      box-shadow: 0 24px 70px rgb(63 45 105 / 13%);
-      text-align: center;
+    button, input, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+
+    .shell { width: min(1120px, calc(100% - 36px)); margin: 0 auto; }
+    .topbar {
+      position: sticky;
+      z-index: 5;
+      top: 0;
+      border-bottom: 1px solid var(--line);
+      background: rgb(16 21 34 / 88%);
+      backdrop-filter: blur(18px);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      min-height: 76px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-right: auto;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      font-size: 1.08rem;
+      font-weight: 850;
+      letter-spacing: -.04em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border-radius: 12px;
+      color: #101522;
+      background: linear-gradient(145deg, #f8d77f, #f19a5e);
+      box-shadow: 0 7px 22px rgb(247 201 107 / 18%);
+      font-size: 1.15rem;
+    }
+
+    .nav { display: flex; align-items: center; gap: 6px; }
+    .nav button, .ghost-button {
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      font-size: .88rem;
+      font-weight: 700;
+      transition: .18s ease;
+    }
+
+    .nav button:hover, .nav button.active, .ghost-button:hover {
+      border-color: var(--line);
+      color: #fff;
+      background: rgb(255 255 255 / 5%);
+    }
+
+    .account-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 11px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: rgb(255 255 255 / 3%);
+    }
+
+    .account-badge small, .account-badge strong { display: block; }
+    .account-badge small { color: var(--muted); font-size: .68rem; }
+    .account-badge strong { margin-top: 2px; color: var(--gold); font-size: .85rem; }
+    .avatar {
+      display: grid;
+      width: 31px;
+      height: 31px;
+      place-items: center;
+      border-radius: 10px;
+      color: #d6c9ff;
+      background: rgb(167 139 250 / 17%);
+      font-weight: 800;
+    }
+
+    main { min-height: calc(100vh - 190px); padding: 42px 0 54px; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(26px, 5vw, 54px);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 82% 35%, rgb(167 139 250 / 24%), transparent 15rem),
+        linear-gradient(120deg, #20283a, #171d2b 68%);
+      box-shadow: 0 24px 70px rgb(0 0 0 / 16%);
+    }
+
+    .hero::after {
+      position: absolute;
+      top: -90px;
+      right: -40px;
+      width: 310px;
+      height: 310px;
+      border: 1px solid rgb(255 255 255 / 8%);
+      border-radius: 50%;
+      box-shadow: 0 0 0 30px rgb(255 255 255 / 2%), 0 0 0 62px rgb(255 255 255 / 2%);
+      content: "";
+      pointer-events: none;
     }
 
     .eyebrow {
-      margin: 0 0 8px;
-      color: #8468c7;
-      font-size: .75rem;
-      font-weight: 800;
+      margin: 0 0 12px;
+      color: var(--mint);
+      font-size: .73rem;
+      font-weight: 850;
       letter-spacing: .16em;
       text-transform: uppercase;
     }
 
-    h1 {
-      margin: 0;
-      font-size: clamp(2rem, 8vw, 2.8rem);
-      letter-spacing: -.05em;
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 650px; margin-bottom: 14px; font-size: clamp(2.2rem, 6vw, 4.3rem); line-height: .99; letter-spacing: -.065em; }
+    .hero-copy { max-width: 570px; margin: 0; color: #b7bfd0; font-size: 1.04rem; line-height: 1.65; }
+    .hero-row { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .hero-credit {
+      min-width: 190px;
+      padding: 17px 20px;
+      border: 1px solid rgb(255 255 255 / 12%);
+      border-radius: 17px;
+      background: rgb(12 17 28 / 48%);
     }
 
-    .intro {
-      margin: 10px 0 24px;
-      color: #716d84;
-      font-size: .98rem;
-      line-height: 1.5;
-    }
-
-    .scoreboard {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .stat {
-      min-width: 118px;
-      padding: 10px 16px;
-      border-radius: 16px;
-      background: #f5f1ff;
-    }
-
-    .stat span {
-      display: block;
-      color: #827a9b;
-      font-size: .72rem;
-      font-weight: 700;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-    }
-
-    .stat strong {
-      display: block;
-      margin-top: 2px;
-      font-size: 1.15rem;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: clamp(8px, 2.5vw, 12px);
-      max-width: 390px;
-      margin: 0 auto;
-      perspective: 900px;
-    }
-
-    .card {
+    .hero-credit span, .hero-credit strong { display: block; }
+    .hero-credit span { color: var(--muted); font-size: .8rem; }
+    .hero-credit strong { margin-top: 5px; color: var(--gold); font-size: 1.55rem; font-variant-numeric: tabular-nums; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 38px 0 16px; }
+    .section-heading h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.035em; }
+    .section-heading p { margin: 5px 0 0; color: var(--muted); font-size: .9rem; }
+    .game-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .game-card {
       position: relative;
-      aspect-ratio: 1;
-      padding: 0;
-      border: 0;
-      border-radius: 18px;
-      background: transparent;
+      display: flex;
+      min-height: 235px;
+      flex-direction: column;
+      align-items: flex-start;
+      overflow: hidden;
+      padding: 25px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: linear-gradient(145deg, #1d2535, #171d2a);
+      text-align: left;
       cursor: pointer;
-      transform-style: preserve-3d;
-      transition: transform .42s cubic-bezier(.2, .75, .25, 1);
+      transition: transform .2s, border-color .2s, box-shadow .2s;
     }
 
-    .card.is-open,
-    .card.is-matched { transform: rotateY(180deg); }
-
-    .card:focus-visible {
-      outline: 3px solid #9978ed;
-      outline-offset: 3px;
+    .game-card:hover { transform: translateY(-4px); border-color: rgb(167 139 250 / 40%); box-shadow: 0 18px 38px rgb(0 0 0 / 18%); }
+    .game-icon {
+      display: grid;
+      width: 52px;
+      height: 52px;
+      place-items: center;
+      margin-bottom: 21px;
+      border-radius: 16px;
+      background: rgb(167 139 250 / 17%);
+      font-size: 1.65rem;
     }
 
-    .face {
+    .game-card.crash .game-icon { background: rgb(88 224 186 / 15%); }
+    .game-card h3 { margin-bottom: 8px; font-size: 1.25rem; letter-spacing: -.035em; }
+    .game-card p { max-width: 450px; margin-bottom: 18px; color: var(--muted); font-size: .91rem; line-height: 1.5; }
+    .card-link { margin-top: auto; color: var(--mint); font-size: .85rem; font-weight: 800; }
+    .game-card.crash .card-link { color: var(--gold); }
+    .demo-note, .notice {
+      padding: 13px 15px;
+      border: 1px solid rgb(247 201 107 / 20%);
+      border-radius: 13px;
+      color: #d5c7a6;
+      background: rgb(247 201 107 / 6%);
+      font-size: .83rem;
+      line-height: 1.55;
+    }
+
+    .demo-note { margin-top: 18px; }
+    .page-title { margin: 0 0 8px; font-size: clamp(1.8rem, 5vw, 2.8rem); letter-spacing: -.055em; }
+    .page-subtitle { margin: 0 0 25px; color: var(--muted); line-height: 1.55; }
+    .game-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, .75fr); gap: 17px; align-items: start; }
+    .panel {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(145deg, #1c2433, #171d2a);
+    }
+
+    .panel h2, .panel h3 { margin-bottom: 8px; letter-spacing: -.035em; }
+    .panel p { color: var(--muted); font-size: .9rem; line-height: 1.55; }
+    .field { display: grid; gap: 8px; margin-bottom: 16px; text-align: left; }
+    .field label { color: #c4cada; font-size: .82rem; font-weight: 750; }
+    input, select {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 13px;
+      border: 1px solid rgb(255 255 255 / 12%);
+      border-radius: 11px;
+      outline: none;
+      color: #fff;
+      background: #111725;
+    }
+
+    input:focus, select:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgb(167 139 250 / 13%); }
+    input::placeholder { color: #778198; }
+    .primary, .secondary, .danger-button {
+      min-height: 45px;
+      padding: 0 17px;
+      border: 0;
+      border-radius: 11px;
+      cursor: pointer;
+      font-weight: 850;
+      transition: transform .15s, filter .15s;
+    }
+
+    .primary { color: #111522; background: linear-gradient(100deg, #f7d67f, #f0ad69); box-shadow: 0 9px 23px rgb(247 201 107 / 14%); }
+    .secondary { color: #f4f1ff; background: linear-gradient(100deg, #8466df, #a487f0); }
+    .danger-button { color: #fff; background: #a83e54; }
+    .primary:hover, .secondary:hover, .danger-button:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    button:disabled { opacity: .48; cursor: not-allowed; transform: none !important; }
+    .full-width { width: 100%; }
+    .inline-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(42px, 1fr));
+      gap: clamp(7px, 1.7vw, 11px);
+      width: min(100%, 430px);
+      margin: 18px auto;
+    }
+
+    .tile {
+      aspect-ratio: 1;
+      border: 1px solid rgb(255 255 255 / 10%);
+      border-radius: 13px;
+      background: linear-gradient(145deg, #343d51, #222b3d);
+      box-shadow: inset 0 1px rgb(255 255 255 / 6%), 0 5px 12px rgb(0 0 0 / 18%);
+      cursor: pointer;
+      font-size: clamp(1.15rem, 4vw, 1.65rem);
+      transition: transform .16s, background .16s;
+    }
+
+    .tile:hover:not(:disabled) { transform: translateY(-2px); background: #414b65; }
+    .tile.safe { border-color: rgb(88 224 186 / 38%); background: rgb(88 224 186 / 13%); }
+    .tile.mine { border-color: rgb(255 113 133 / 35%); background: rgb(255 113 133 / 15%); }
+    .tile:disabled { opacity: 1; cursor: default; }
+    .round-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 14px 0; }
+    .stat {
+      min-width: 116px;
+      padding: 10px 13px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgb(255 255 255 / 3%);
+      text-align: center;
+    }
+
+    .stat span, .stat strong { display: block; }
+    .stat span { color: var(--muted); font-size: .7rem; }
+    .stat strong { margin-top: 4px; color: var(--gold); font-size: 1.02rem; font-variant-numeric: tabular-nums; }
+    .round-status { min-height: 25px; margin: 9px 0 12px; color: #d7dced; text-align: center; font-size: .91rem; }
+    .crash-arena {
+      position: relative;
+      display: grid;
+      min-height: 245px;
+      overflow: hidden;
+      place-items: center;
+      border: 1px solid rgb(88 224 186 / 13%);
+      border-radius: 17px;
+      background:
+        linear-gradient(160deg, transparent 70%, rgb(88 224 186 / 11%) 70.5%, transparent 71%),
+        radial-gradient(ellipse at 50% 100%, rgb(55 198 160 / 13%), transparent 65%),
+        #111927;
+    }
+
+    .crash-arena::before {
       position: absolute;
       inset: 0;
-      display: grid;
-      place-items: center;
-      border-radius: inherit;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
+      background-image: linear-gradient(rgb(255 255 255 / 3%) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 3%) 1px, transparent 1px);
+      background-size: 32px 32px;
+      content: "";
+      mask-image: linear-gradient(transparent, black);
     }
 
-    .back {
-      color: #fff;
-      background: linear-gradient(145deg, #a88af0, #7963d4);
-      box-shadow: 0 5px 12px rgb(89 66 157 / 18%);
-      font-size: clamp(1.2rem, 5vw, 1.7rem);
-      transition: filter .2s, transform .2s;
+    .crash-content { position: relative; z-index: 1; text-align: center; }
+    .crash-content .multiplier { display: block; color: var(--mint); font-size: clamp(3rem, 10vw, 5.3rem); font-weight: 900; letter-spacing: -.07em; font-variant-numeric: tabular-nums; }
+    .crash-content .caption { color: var(--muted); font-size: .86rem; }
+    .flight { display: inline-block; margin-bottom: 8px; animation: float 1.5s ease-in-out infinite alternate; font-size: 2rem; }
+    @keyframes float { to { transform: translate(11px, -7px) rotate(7deg); } }
+    .history-list { display: grid; gap: 9px; padding: 0; margin: 15px 0 0; list-style: none; }
+    .history-list li { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); color: #c4cada; font-size: .82rem; }
+    .positive { color: var(--mint); }
+    .negative { color: var(--danger); }
+    .admin-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    .admin-table th, .admin-table td { padding: 12px 9px; border-bottom: 1px solid var(--line); text-align: left; }
+    .admin-table th { color: var(--muted); font-size: .72rem; text-transform: uppercase; }
+    .login-wrap { display: grid; min-height: calc(100vh - 180px); place-items: center; padding: 28px 0; }
+    .login-card { width: min(100%, 460px); padding: clamp(22px, 5vw, 35px); border: 1px solid var(--line); border-radius: 23px; background: linear-gradient(145deg, #20283a, #171d2b); box-shadow: 0 26px 80px rgb(0 0 0 / 28%); }
+    .login-card h1 { margin-bottom: 10px; font-size: 2rem; }
+    .login-card > p { color: var(--muted); line-height: 1.55; }
+    .credentials { display: grid; gap: 8px; margin-top: 17px; padding: 13px; border-radius: 12px; color: #cbd2e2; background: rgb(255 255 255 / 4%); font-size: .8rem; }
+    .credentials code { color: var(--gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .footer { padding: 20px 0 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: .77rem; line-height: 1.6; }
+    .footer a { color: #c9b8ff; }
+    .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; }
+    .toast { position: fixed; z-index: 20; right: 18px; bottom: 18px; max-width: min(420px, calc(100% - 36px)); padding: 13px 16px; border: 1px solid rgb(255 255 255 / 12%); border-radius: 12px; color: #fff; background: #30394d; box-shadow: 0 12px 30px rgb(0 0 0 / 30%); opacity: 0; pointer-events: none; transform: translateY(10px); transition: .2s; }
+    .toast.visible { opacity: 1; transform: translateY(0); }
+    .screen-reader { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    :focus-visible { outline: 3px solid #c1a8ff; outline-offset: 3px; }
+
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 24px, 600px); }
+      .topbar-inner { min-height: 68px; gap: 8px; flex-wrap: wrap; padding: 10px 0; }
+      .brand { margin-right: auto; }
+      .nav { order: 3; width: 100%; justify-content: center; }
+      .nav button { flex: 1; padding: 9px 5px; font-size: .78rem; }
+      .account-badge { padding: 5px 8px; }
+      .account-badge small { display: none; }
+      main { min-height: calc(100vh - 205px); padding-top: 25px; }
+      .hero-row { align-items: flex-start; flex-direction: column; }
+      .hero-credit { min-width: 0; }
+      .game-layout { grid-template-columns: 1fr; }
+      .game-grid { grid-template-columns: 1fr; }
     }
 
-    .card:hover:not(.is-open, .is-matched) .back {
-      filter: brightness(1.08);
-      transform: translateY(-2px);
-    }
-
-    .front {
-      border: 2px solid #eee8ff;
-      background: #fff;
-      font-size: clamp(1.65rem, 7vw, 2.35rem);
-      transform: rotateY(180deg);
-    }
-
-    .card.is-matched .front {
-      border-color: #bde9d7;
-      background: #effbf5;
-      animation: match-pop .35s ease-out;
-    }
-
-    .message {
-      min-height: 26px;
-      margin: 16px 0 10px;
-      color: #766d8f;
-      font-size: .9rem;
-    }
-
-    .message.won {
-      color: #398865;
-      font-weight: 800;
-    }
-
-    .restart {
-      border: 0;
-      border-radius: 999px;
-      padding: 12px 22px;
-      color: white;
-      background: #332b52;
-      font: inherit;
-      font-size: .9rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform .2s, background .2s;
-    }
-
-    .restart:hover { transform: translateY(-2px); background: #514376; }
-    .restart:focus-visible { outline: 3px solid #9978ed; outline-offset: 3px; }
-
-    @keyframes match-pop {
-      50% { transform: rotateY(180deg) scale(1.08); }
+    @media (max-width: 420px) {
+      .shell { width: calc(100% - 20px); }
+      .topbar-inner { gap: 6px; }
+      .brand { font-size: .96rem; }
+      .brand-mark { width: 32px; height: 32px; }
+      .ghost-button { padding: 8px; font-size: .75rem; }
+      .account-badge { gap: 6px; }
+      .avatar { width: 28px; height: 28px; }
+      .hero { border-radius: 20px; }
+      .panel { padding: 17px; }
+      .inline-fields { grid-template-columns: 1fr; gap: 0; }
+      .admin-table th, .admin-table td { padding: 10px 5px; font-size: .76rem; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
   </style>
 </head>
 <body>
-  <main class="game">
-    <p class="eyebrow">Un pequeño reto para tu memoria</p>
-    <h1>Memoria mágica ✨</h1>
-    <p class="intro">Encuentra las ocho parejas. ¡Intenta hacerlo con el menor número de movimientos!</p>
-
-    <section class="scoreboard" aria-label="Marcador">
-      <div class="stat"><span>Movimientos</span><strong id="moves">0</strong></div>
-      <div class="stat"><span>Parejas</span><strong id="pairs">0 / 8</strong></div>
-    </section>
-
-    <section class="grid" id="grid" aria-label="Tablero de cartas"></section>
-    <p class="message" id="message" aria-live="polite">Toca dos cartas para encontrar una pareja.</p>
-    <button class="restart" id="restart" type="button">Mezclar y volver a jugar</button>
-  </main>
-
+  <div id="app"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
-    const symbols = ["🌙", "🍓", "🐸", "🌈", "🪐", "🦋", "🍄", "🐳"];
-    const grid = document.querySelector("#grid");
-    const movesLabel = document.querySelector("#moves");
-    const pairsLabel = document.querySelector("#pairs");
-    const message = document.querySelector("#message");
-    const restartButton = document.querySelector("#restart");
+    const STORAGE_KEY = "arcadia-demo-v1";
+    const CREDENTIALS = {
+      demo: { password: "demo2026", role: "player" },
+      admin: { password: "admin2026", role: "admin" }
+    };
+    const app = document.querySelector("#app");
+    let view = "home";
+    let minesRound = null;
+    let crashRound = null;
+    let crashTimer = null;
+    let toastTimer;
+    let startupWarning = "";
 
-    let firstCard = null;
-    let locked = false;
-    let moves = 0;
-    let pairs = 0;
-    let mismatchTimer;
-
-    function shuffle(cards) {
-      for (let i = cards.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [cards[i], cards[j]] = [cards[j], cards[i]];
-      }
-      return cards;
+    function freshDatabase() {
+      return {
+        accounts: {
+          demo: { role: "player", balance: 1000 },
+          admin: { role: "admin", balance: 1000 }
+        },
+        transactions: [],
+        session: null
+      };
     }
 
-    function makeCard(symbol, index) {
-      const card = document.createElement("button");
-      card.className = "card";
-      card.type = "button";
-      card.dataset.symbol = symbol;
-      card.dataset.position = index + 1;
-      card.setAttribute("aria-label", `Carta ${index + 1}, oculta`);
-      card.innerHTML = `
-        <span class="face back" aria-hidden="true">✦</span>
-        <span class="face front" aria-hidden="true">${symbol}</span>
+    function loadDatabase() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return freshDatabase();
+      try {
+        const parsed = JSON.parse(saved);
+        if (!parsed || typeof parsed !== "object" || !parsed.accounts) throw new Error("Formato de datos inválido");
+        const defaults = freshDatabase();
+        return {
+          accounts: { ...defaults.accounts, ...parsed.accounts },
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+          session: typeof parsed.session === "string" && CREDENTIALS[parsed.session] ? parsed.session : null
+        };
+      } catch (error) {
+        console.error("No se pudieron leer los datos guardados de la demo.", error);
+        startupWarning = "Los datos guardados estaban dañados. Se inició una cuenta demo nueva en este navegador.";
+        return freshDatabase();
+      }
+    }
+
+    let db = loadDatabase();
+
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        return true;
+      } catch (error) {
+        console.error("No se pudieron guardar los datos de la demo.", error);
+        notify("No se pudo guardar en este navegador. Los cambios podrían perderse al recargar.");
+        return false;
+      }
+    }
+
+    function userName() { return db.session; }
+    function account() { return db.session ? db.accounts[db.session] : null; }
+    function isRoundActive() {
+      return minesRound?.status === "playing" || crashRound?.status === "playing";
+    }
+
+    function formatCredits(amount) {
+      return `${Number(amount || 0).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} cr`;
+    }
+
+    function updateBalance(name, delta, description) {
+      const entry = db.accounts[name];
+      if (!entry) return;
+      const before = Number(entry.balance) || 0;
+      const after = Math.max(0, Math.round((before + delta) * 100) / 100);
+      entry.balance = after;
+      db.transactions.unshift({ name, description, amount: Math.round((after - before) * 100) / 100, at: Date.now() });
+      db.transactions = db.transactions.slice(0, 40);
+      persist();
+    }
+
+    function notify(text) {
+      const toast = document.querySelector("#toast");
+      if (!toast) return;
+      toast.textContent = text;
+      toast.classList.add("visible");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 3200);
+    }
+
+    function shell(content) {
+      const current = account();
+      const name = userName();
+      const balance = current ? formatCredits(current.balance) : "0,00 cr";
+      const activeClass = (name === "admin" && view === "admin") ? "active" : "";
+      return `
+        <header class="topbar">
+          <div class="shell topbar-inner">
+            <button class="brand" type="button" data-action="home" aria-label="Arcadia, inicio">
+              <span class="brand-mark" aria-hidden="true">✦</span><span>ARCADIA</span>
+            </button>
+            <nav class="nav" aria-label="Navegación principal">
+              <button type="button" data-action="home" class="${view === "home" ? "active" : ""}">Inicio</button>
+              <button type="button" data-action="mines" class="${view === "mines" ? "active" : ""}">Minas</button>
+              <button type="button" data-action="crash" class="${view === "crash" ? "active" : ""}">Crash</button>
+              ${name === "admin" ? `<button type="button" data-action="admin" class="${activeClass}">Control</button>` : ""}
+            </nav>
+            <div class="account-badge" aria-label="Cuenta y saldo">
+              <span class="avatar" aria-hidden="true">${name.slice(0, 1).toUpperCase()}</span>
+              <span><small>${name === "admin" ? "Administrador demo" : "Cuenta demo"}</small><strong>${balance}</strong></span>
+            </div>
+            <button class="ghost-button" type="button" data-action="logout">Salir</button>
+          </div>
+        </header>
+        <main class="shell">${content}</main>
+        ${footer()}
       `;
-      card.addEventListener("click", () => revealCard(card, index));
-      return card;
     }
 
-    function revealCard(card, index) {
-      if (locked || card.classList.contains("is-open") || card.classList.contains("is-matched")) return;
+    function footer() {
+      return `
+        <footer class="footer">
+          <div class="shell footer-row">
+            <span>Arcadia es una demostración: créditos ficticios, sin depósitos ni retiros y sin valor monetario.</span>
+            <a href="https://t.me/+5359605391" target="_blank" rel="noopener noreferrer">Contacto de Telegram: +53 5960 5391</a>
+          </div>
+          <div class="shell" style="margin-top:8px">Cuenta y partidas se guardan solo en este navegador. No uses contraseñas reales.</div>
+        </footer>
+      `;
+    }
 
-      card.classList.add("is-open");
-      card.setAttribute("aria-label", `Carta ${index + 1}, ${card.dataset.symbol}`);
+    function loginPage() {
+      return `
+        <main class="shell login-wrap">
+          <section class="login-card" aria-labelledby="login-title">
+            <p class="eyebrow">Juega por diversión</p>
+            <h1 id="login-title">Entra a Arcadia</h1>
+            <p>Prueba dos juegos de casino en modo demostración. Cada cuenta empieza con 1.000 créditos ficticios.</p>
+            ${startupWarning ? `<div class="notice" role="status">${startupWarning}</div>` : ""}
+            <form data-form="login">
+              <div class="field"><label for="username">Usuario</label><input id="username" name="username" autocomplete="username" required></div>
+              <div class="field"><label for="password">Contraseña demo</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+              <button class="primary full-width" type="submit">Entrar en la demo</button>
+            </form>
+            <div class="credentials">
+              <span><strong>Jugador:</strong> <code>demo</code> / <code>demo2026</code></span>
+              <span><strong>Panel de control:</strong> <code>admin</code> / <code>admin2026</code></span>
+            </div>
+            <div class="demo-note">Esto no es una plataforma de apuestas real. El acceso es público y las credenciales están incluidas en la demo; no hay autenticación segura.</div>
+          </section>
+        </main>
+        ${footer()}
+      `;
+    }
 
-      if (!firstCard) {
-        firstCard = card;
+    function homePage() {
+      const me = account();
+      const history = db.transactions.filter(tx => tx.name === userName()).slice(0, 5);
+      return `
+        <section class="hero">
+          <div class="hero-row">
+            <div>
+              <p class="eyebrow">Bienvenido a Arcadia</p>
+              <h1>La emoción del juego, sin dinero real.</h1>
+              <p class="hero-copy">Prueba suerte con Minas o Crash usando créditos de demostración. Juega con calma: aquí no hay depósitos, retiros ni premios monetarios.</p>
+            </div>
+            <div class="hero-credit"><span>Tu saldo de demostración</span><strong>${formatCredits(me.balance)}</strong></div>
+          </div>
+        </section>
+        <div class="section-heading">
+          <div><h2>Elige tu juego</h2><p>Dos clásicos de casino en una demo sencilla.</p></div>
+          <span class="eyebrow" style="margin:0">2 juegos</span>
+        </div>
+        <section class="game-grid" aria-label="Juegos disponibles">
+          <button class="game-card" type="button" data-action="mines">
+            <span class="game-icon" aria-hidden="true">💎</span>
+            <h3>Minas</h3>
+            <p>Elige casillas, evita las bombas y cobra tus créditos cuando quieras.</p>
+            <span class="card-link">Jugar a Minas&nbsp; →</span>
+          </button>
+          <button class="game-card crash" type="button" data-action="crash">
+            <span class="game-icon" aria-hidden="true">🚀</span>
+            <h3>Crash</h3>
+            <p>La nave despega y el multiplicador sube. Retírate antes de que se estrelle.</p>
+            <span class="card-link">Jugar a Crash&nbsp; →</span>
+          </button>
+        </section>
+        <div class="demo-note">Créditos ficticios sin valor monetario. Juega de forma responsable y haz pausas.</div>
+        <section class="panel" style="margin-top:18px">
+          <h2>Actividad reciente</h2>
+          ${history.length ? `<ul class="history-list">${history.map(tx => `<li><span>${tx.description}</span><strong class="${tx.amount >= 0 ? "positive" : "negative"}">${tx.amount > 0 ? "+" : ""}${formatCredits(tx.amount)}</strong></li>`).join("")}</ul>` : `<p>Aún no hay actividad. ¡Elige un juego para empezar!</p>`}
+        </section>
+      `;
+    }
+
+    function roundForm(game) {
+      const active = isRoundActive();
+      return `
+        <form class="panel" data-form="${game === "mines" ? "start-mines" : "start-crash"}">
+          <h2>${game === "mines" ? "Preparar partida" : "Preparar vuelo"}</h2>
+          <p>Selecciona una apuesta en créditos demo. Se descontará al empezar la ronda.</p>
+          <div class="field"><label for="bet">Apuesta (créditos)</label><input id="bet" name="bet" type="number" min="1" step="0.5" max="${account().balance}" value="10" required></div>
+          ${game === "mines" ? `<div class="field"><label for="bombs">Bombas en el tablero</label><select id="bombs" name="bombs"><option value="3">3 bombas — riesgo moderado</option><option value="5">5 bombas — más riesgo</option><option value="8">8 bombas — alto riesgo</option></select></div>` : ""}
+          <button class="primary full-width" type="submit" ${active ? "disabled" : ""}>${active ? "Termina la ronda activa primero" : game === "mines" ? "Empezar ronda" : "Despegar"}</button>
+          ${active ? `<p role="status" style="margin:10px 0 0">Ya tienes una ronda activa. Vuelve a ella desde el menú antes de empezar otra.</p>` : ""}
+        </form>
+      `;
+    }
+
+    function minesPage() {
+      const round = minesRound;
+      let roundContent = "";
+      if (round) {
+        const ended = round.status !== "playing";
+        const statusText = round.status === "playing"
+          ? `Ronda activa · ${round.picks.size} casilla${round.picks.size === 1 ? "" : "s"} segura${round.picks.size === 1 ? "" : "s"}`
+          : round.status === "cashed"
+            ? `¡Cobraste ${formatCredits(round.payout)}!`
+            : round.status === "lost"
+              ? "¡Encontraste una bomba! La ronda terminó."
+              : "Ronda completada.";
+        roundContent = `
+          <section class="panel">
+            <div class="round-stats">
+              <div class="stat"><span>Apuesta</span><strong>${formatCredits(round.bet)}</strong></div>
+              <div class="stat"><span>Multiplicador</span><strong>${round.multiplier.toFixed(2)}×</strong></div>
+              <div class="stat"><span>Premio posible</span><strong>${formatCredits(round.bet * round.multiplier)}</strong></div>
+            </div>
+            <p class="round-status" role="status">${statusText}</p>
+            <div class="game-board" aria-label="Tablero de Minas">
+              ${Array.from({ length: 25 }, (_, index) => {
+                const picked = round.picks.has(index);
+                const isMine = round.mines.has(index);
+                const reveal = picked || (round.status === "lost" && isMine);
+                return `<button type="button" class="tile ${reveal && isMine ? "mine" : reveal ? "safe" : ""}" data-action="pick-mine" data-cell="${index}" aria-label="${reveal ? isMine ? "Bomba" : "Casilla segura" : `Casilla ${index + 1}, oculta`}" ${round.status !== "playing" || picked ? "disabled" : ""}>${reveal ? isMine ? "💣" : "💎" : "✦"}</button>`;
+              }).join("")}
+            </div>
+            ${round.status === "playing" ? `<button class="secondary full-width" type="button" data-action="cashout-mines" ${round.picks.size ? "" : "disabled"}>Cobrar ${formatCredits(round.bet * round.multiplier)}</button>` : `<button class="primary full-width" type="button" data-action="new-mines">Nueva ronda</button>`}
+          </section>
+        `;
+      }
+      return `
+        <p class="eyebrow">Juego 01 · Riesgo y estrategia</p>
+        <h1 class="page-title">Minas</h1>
+        <p class="page-subtitle">Abre las casillas seguras para aumentar el multiplicador. Si aparece una bomba, pierdes la apuesta demo. Puedes cobrar después de descubrir al menos una casilla segura.</p>
+        <div class="game-layout">
+          <div>${roundContent || `<section class="panel" style="min-height:320px;display:grid;place-items:center;text-align:center"><div><div style="font-size:3rem" aria-hidden="true">💎</div><h2>Tu próxima partida</h2><p>Configura tu apuesta y la cantidad de bombas.</p></div></section>`}</div>
+          ${round?.status === "playing" ? `<aside class="panel"><h2>Reglas rápidas</h2><p>Hay 25 casillas; el número de bombas determina el riesgo. Cada casilla segura aumenta el multiplicador.</p><p>El premio posible es solo una simulación y no tiene valor monetario.</p></aside>` : roundForm("mines")}
+        </div>
+      `;
+    }
+
+    function crashPage() {
+      const round = crashRound;
+      const playing = round?.status === "playing";
+      let flightContent = "";
+      if (round) {
+        const result = round.status === "crashed"
+          ? `La nave se estrelló en ${round.crashAt.toFixed(2)}×.`
+          : round.status === "cashed"
+            ? `Retirada en ${round.multiplier.toFixed(2)}× · cobraste ${formatCredits(round.payout)}.`
+            : "Retírate antes de que la nave se estrelle.";
+        flightContent = `
+          <section class="panel">
+            <div class="crash-arena">
+              <div class="crash-content">
+                <span class="flight" aria-hidden="true">${round.status === "crashed" ? "💥" : "🚀"}</span>
+                <strong class="multiplier" id="crash-multiplier">${round.multiplier.toFixed(2)}×</strong>
+                <span class="caption">${playing ? "Multiplicador en vivo" : result}</span>
+              </div>
+            </div>
+            <div class="round-stats">
+              <div class="stat"><span>Apuesta</span><strong>${formatCredits(round.bet)}</strong></div>
+              <div class="stat"><span>Retorno estimado</span><strong id="crash-payout">${formatCredits(round.bet * round.multiplier)}</strong></div>
+            </div>
+            ${playing ? `<button class="primary full-width" type="button" data-action="cashout-crash">Cobrar ahora</button>` : `<button class="secondary full-width" type="button" data-action="new-crash">Nuevo vuelo</button>`}
+          </section>
+        `;
+      }
+      return `
+        <p class="eyebrow">Juego 02 · Multiplicador</p>
+        <h1 class="page-title">Crash</h1>
+        <p class="page-subtitle">La nave despega y el multiplicador crece. Cobra antes de que ocurra el choque: si esperas demasiado, pierdes la apuesta demo.</p>
+        <div class="game-layout">
+          <div>${flightContent || `<section class="panel"><div class="crash-arena"><div class="crash-content"><span class="flight" aria-hidden="true">🚀</span><strong class="multiplier">1.00×</strong><span class="caption">La nave está lista</span></div></div><p style="text-align:center;margin:15px 0 0">¿Cuándo te retirarías?</p></section>`}</div>
+          ${playing ? `<aside class="panel"><h2>Reglas rápidas</h2><p>La ronda se resuelve en este navegador. El momento del choque es aleatorio y no puede verificarse de forma independiente.</p><p>El botón de cobro detiene la ronda y añade el retorno simulado a tu saldo.</p></aside>` : roundForm("crash")}
+        </div>
+      `;
+    }
+
+    function adminPage() {
+      if (userName() !== "admin") return homePage();
+      const accounts = Object.entries(db.accounts);
+      return `
+        <p class="eyebrow">Herramientas de demostración</p>
+        <h1 class="page-title">Panel de control</h1>
+        <p class="page-subtitle">Administra únicamente créditos ficticios guardados en este navegador. No hay transacciones de dinero real.</p>
+        <div class="game-layout">
+          <section class="panel">
+            <h2>Cuentas locales</h2>
+            <p>Estos datos no se comparten con otros usuarios ni dispositivos.</p>
+            <div style="overflow-x:auto">
+              <table class="admin-table">
+                <thead><tr><th>Usuario</th><th>Tipo</th><th>Saldo</th></tr></thead>
+                <tbody>${accounts.map(([name, data]) => `<tr><td>${name}</td><td>${data.role === "admin" ? "Admin demo" : "Jugador demo"}</td><td>${formatCredits(data.balance)}</td></tr>`).join("")}</tbody>
+              </table>
+            </div>
+          </section>
+          <section class="panel">
+            <h2>Ajustar créditos demo</h2>
+            <form data-form="grant">
+              <div class="field"><label for="grant-user">Cuenta</label><select id="grant-user" name="username">${accounts.map(([name]) => `<option value="${name}">${name}</option>`).join("")}</select></div>
+              <div class="field"><label for="grant-amount">Cantidad (máximo 10.000)</label><input id="grant-amount" name="amount" type="number" min="1" max="10000" step="1" value="100" required></div>
+              <button class="secondary full-width" type="submit">Añadir créditos ficticios</button>
+            </form>
+            <button class="danger-button full-width" style="margin-top:12px" type="button" data-action="reset-demo">Restablecer demo</button>
+          </section>
+        </div>
+        <div class="notice" style="margin-top:18px">Este panel no protege datos: la aplicación es estática y las credenciales se pueden ver en el código fuente. No lo uses para cuentas reales ni operaciones financieras.</div>
+      `;
+    }
+
+    function render() {
+      if (!db.session || !db.accounts[db.session]) {
+        app.innerHTML = loginPage();
         return;
       }
+      const content = view === "mines" ? minesPage() : view === "crash" ? crashPage() : view === "admin" ? adminPage() : homePage();
+      app.innerHTML = shell(content);
+    }
 
-      moves += 1;
-      movesLabel.textContent = moves;
-      if (firstCard.dataset.symbol === card.dataset.symbol) {
-        firstCard.classList.replace("is-open", "is-matched");
-        card.classList.replace("is-open", "is-matched");
-        firstCard.setAttribute("aria-label", `Pareja encontrada: ${card.dataset.symbol}`);
-        card.setAttribute("aria-label", `Pareja encontrada: ${card.dataset.symbol}`);
-        firstCard = null;
-        pairs += 1;
-        pairsLabel.textContent = `${pairs} / 8`;
+    function shuffle(values) {
+      for (let i = values.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [values[i], values[j]] = [values[j], values[i]];
+      }
+      return values;
+    }
 
-        if (pairs === symbols.length) {
-          message.textContent = `¡Lo lograste en ${moves} movimientos! 🌟`;
-          message.classList.add("won");
+    function beginMines(form) {
+      if (isRoundActive()) return notify("Termina la ronda activa antes de iniciar otra.");
+      const values = new FormData(form);
+      const bet = Math.round(Number(values.get("bet")) * 100) / 100;
+      const bombs = Number(values.get("bombs"));
+      if (!Number.isFinite(bet) || bet <= 0 || ![3, 5, 8].includes(bombs)) return notify("Comprueba la apuesta y el número de bombas.");
+      if (bet > account().balance) return notify("Tu saldo demo no alcanza para esa apuesta.");
+      const positions = shuffle(Array.from({ length: 25 }, (_, index) => index));
+      minesRound = { bet, bombs, mines: new Set(positions.slice(0, bombs)), picks: new Set(), multiplier: 1, status: "playing", payout: 0 };
+      updateBalance(userName(), -bet, "Apuesta · Minas");
+      view = "mines";
+      render();
+    }
+
+    function selectMine(index) {
+      const round = minesRound;
+      if (!round || round.status !== "playing" || round.picks.has(index)) return;
+      if (round.mines.has(index)) {
+        round.status = "lost";
+        render();
+        return;
+      }
+      round.picks.add(index);
+      const safePicks = round.picks.size;
+      let multiplier = 1;
+      for (let step = 0; step < safePicks; step++) {
+        multiplier *= (25 - step) / (25 - round.bombs - step);
+      }
+      round.multiplier = multiplier * Math.pow(.97, safePicks);
+      if (safePicks === 25 - round.bombs) {
+        cashOutMines();
+        return;
+      }
+      render();
+    }
+
+    function cashOutMines() {
+      const round = minesRound;
+      if (!round || round.status !== "playing" || round.picks.size === 0) return;
+      round.payout = Math.round(round.bet * round.multiplier * 100) / 100;
+      round.status = "cashed";
+      updateBalance(userName(), round.payout, "Premio demo · Minas");
+      render();
+    }
+
+    function beginCrash(form) {
+      if (isRoundActive()) return notify("Termina la ronda activa antes de iniciar otra.");
+      const values = new FormData(form);
+      const bet = Math.round(Number(values.get("bet")) * 100) / 100;
+      if (!Number.isFinite(bet) || bet <= 0) return notify("Introduce una apuesta válida.");
+      if (bet > account().balance) return notify("Tu saldo demo no alcanza para esa apuesta.");
+      const random = Math.random();
+      const crashAt = Math.min(100, Math.max(1.01, .97 / (1 - random)));
+      crashRound = { bet, crashAt, multiplier: 1, status: "playing", payout: 0, startedAt: Date.now() };
+      updateBalance(userName(), -bet, "Apuesta · Crash");
+      view = "crash";
+      render();
+      crashTimer = window.setInterval(() => {
+        if (!crashRound || crashRound.status !== "playing") {
+          window.clearInterval(crashTimer);
+          crashTimer = null;
+          return;
         }
+        const elapsed = (Date.now() - crashRound.startedAt) / 1000;
+        crashRound.multiplier = Math.exp(elapsed / 5);
+        const multiplier = document.querySelector("#crash-multiplier");
+        const payout = document.querySelector("#crash-payout");
+        if (multiplier) multiplier.textContent = `${crashRound.multiplier.toFixed(2)}×`;
+        if (payout) payout.textContent = formatCredits(crashRound.bet * crashRound.multiplier);
+        if (crashRound.multiplier >= crashRound.crashAt) {
+          crashRound.multiplier = crashRound.crashAt;
+          crashRound.status = "crashed";
+          window.clearInterval(crashTimer);
+          crashTimer = null;
+          render();
+        }
+      }, 60);
+    }
+
+    function cashOutCrash() {
+      const round = crashRound;
+      if (!round || round.status !== "playing") return;
+      if (round.multiplier >= round.crashAt) {
+        round.status = "crashed";
+        window.clearInterval(crashTimer);
+        crashTimer = null;
+        render();
         return;
       }
-
-      locked = true;
-      const previousCard = firstCard;
-      firstCard = null;
-      mismatchTimer = window.setTimeout(() => {
-        previousCard.classList.remove("is-open");
-        card.classList.remove("is-open");
-        previousCard.setAttribute("aria-label", `Carta ${previousCard.dataset.position}, oculta`);
-        card.setAttribute("aria-label", `Carta ${card.dataset.position}, oculta`);
-        locked = false;
-      }, 800);
+      window.clearInterval(crashTimer);
+      crashTimer = null;
+      round.payout = Math.round(round.bet * round.multiplier * 100) / 100;
+      round.status = "cashed";
+      updateBalance(userName(), round.payout, "Premio demo · Crash");
+      render();
     }
 
-    function startGame() {
-      window.clearTimeout(mismatchTimer);
-      locked = false;
-      firstCard = null;
-      moves = 0;
-      pairs = 0;
-      movesLabel.textContent = "0";
-      pairsLabel.textContent = "0 / 8";
-      message.textContent = "Toca dos cartas para encontrar una pareja.";
-      message.classList.remove("won");
-      grid.replaceChildren(...shuffle([...symbols, ...symbols]).map(makeCard));
+    function resetDemo() {
+      if (!window.confirm("¿Restablecer los saldos ficticios y borrar la actividad local?")) return;
+      const session = db.session;
+      db = freshDatabase();
+      db.session = session;
+      minesRound = null;
+      crashRound = null;
+      window.clearInterval(crashTimer);
+      crashTimer = null;
+      persist();
+      render();
+      notify("Demo restablecida a 1.000 créditos por cuenta.");
     }
 
-    restartButton.addEventListener("click", startGame);
-    startGame();
+    app.addEventListener("submit", event => {
+      const form = event.target.closest("form[data-form]");
+      if (!form) return;
+      event.preventDefault();
+      const kind = form.dataset.form;
+      if (kind === "login") {
+        const values = new FormData(form);
+        const name = String(values.get("username") || "").trim().toLowerCase();
+        const password = String(values.get("password") || "");
+        if (!CREDENTIALS[name] || CREDENTIALS[name].password !== password) return notify("Usuario o contraseña incorrectos.");
+        if (!db.accounts[name]) db.accounts[name] = { role: CREDENTIALS[name].role, balance: 1000 };
+        db.session = name;
+        view = "home";
+        persist();
+        render();
+        return;
+      }
+      if (kind === "start-mines") return beginMines(form);
+      if (kind === "start-crash") return beginCrash(form);
+      if (kind === "grant" && userName() === "admin") {
+        const values = new FormData(form);
+        const target = String(values.get("username"));
+        const amount = Number(values.get("amount"));
+        if (!db.accounts[target] || !Number.isInteger(amount) || amount < 1 || amount > 10000) return notify("La cantidad debe ser de 1 a 10.000 créditos demo.");
+        updateBalance(target, amount, "Ajuste de administrador demo");
+        render();
+        notify(`Se añadieron ${formatCredits(amount)} a ${target}.`);
+      }
+    });
+
+    app.addEventListener("click", event => {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+      const action = button.dataset.action;
+      if (action === "home") { view = "home"; render(); }
+      else if (action === "mines") { view = "mines"; render(); }
+      else if (action === "crash") { view = "crash"; render(); }
+      else if (action === "admin" && userName() === "admin") { view = "admin"; render(); }
+      else if (action === "logout") {
+        window.clearInterval(crashTimer);
+        crashTimer = null;
+        crashRound = null;
+        minesRound = null;
+        db.session = null;
+        view = "home";
+        persist();
+        render();
+      } else if (action === "pick-mine") selectMine(Number(button.dataset.cell));
+      else if (action === "cashout-mines") cashOutMines();
+      else if (action === "new-mines") { minesRound = null; render(); }
+      else if (action === "cashout-crash") cashOutCrash();
+      else if (action === "new-crash") { crashRound = null; render(); }
+      else if (action === "reset-demo" && userName() === "admin") resetDemo();
+    });
+
+    if (!localStorage.getItem(STORAGE_KEY)) persist();
+    render();
   </script>
 </body>
 </html>
